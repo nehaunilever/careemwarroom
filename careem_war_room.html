@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Careem · Unified Checkout — Programme War Room</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f3; --bg3: #efefec;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #9a9a96;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --radius-md: 8px; --radius-lg: 12px;
+    --green: #1D9E75; --amber: #EF9F27; --red: #E24B4A;
+    --green-bg: #E1F5EE; --green-text: #085041;
+    --amber-bg: #FAEEDA; --amber-text: #633806;
+    --red-bg: #FCEBEB; --red-text: #791F1F;
+    --purple-bg: #EEEDFE; --purple-text: #3C3489;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #262624; --bg3: #2f2f2c;
+      --text: #f0f0ec; --text2: #9a9a96; --text3: #6b6b67;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --green-bg: #04342C; --green-text: #9FE1CB;
+      --amber-bg: #412402; --amber-text: #FAC775;
+      --red-bg: #501313; --red-text: #F7C1C1;
+      --purple-bg: #26215C; --purple-text: #CECBF6;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; padding: 2rem 1rem; }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .header { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: flex-start; }
+  .header-left {}
+  .prog-eyebrow { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .prog-title { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .prog-sub { font-size: 13px; color: var(--text2); }
+  .header-right { text-align: right; }
+  .stamp { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .overall-rag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; }
+  .rag-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .rag-red { background: var(--red-bg); color: var(--red-text); }
+  .rag-green { background: var(--green-bg); color: var(--green-text); }
+
+  /* KPI row */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+  .kpi { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; }
+  .kpi-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 24px; font-weight: 500; color: var(--text); line-height: 1.1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .kpi-val.red { color: var(--red); }
+  .kpi-val.amber { color: var(--amber); }
+  .kpi-val.down { color: var(--red); }
+
+  /* Section label */
+  .section-label { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin: 1.25rem 0 8px; }
+
+  /* Legend */
+  .legend { display: flex; gap: 16px; margin-bottom: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Market cards */
+  .market-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .mcard { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .mcard:hover { border-color: var(--border2); }
+  .mcard.open { border-color: var(--border2); }
+  .mcard-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+  .rag-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .dot-red { background: var(--red); }
+  .mname { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+  .conf-wrap { width: 130px; }
+  .conf-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 3px; }
+  .conf-fill { height: 4px; border-radius: 2px; }
+  .conf-lbl { font-size: 11px; color: var(--text2); text-align: right; }
+  .mgo { font-size: 12px; color: var(--text2); white-space: nowrap; margin-left: 8px; }
+  .chevron { font-size: 14px; color: var(--text3); margin-left: 6px; transition: transform 0.2s; }
+  .mcard.open .chevron { transform: rotate(180deg); }
+  .mcard-detail { display: none; border-top: 0.5px solid var(--border); padding: 14px 16px; }
+  .mcard.open .mcard-detail { display: block; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .detail-col-label { font-size: 10px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .tag-list { display: flex; flex-direction: column; gap: 5px; }
+  .tag { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--text); line-height: 1.45; }
+  .tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .next-row { display: flex; flex-direction: column; gap: 5px; }
+
+  /* Timeline */
+  .timeline { display: flex; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1rem; }
+  .tl-seg { flex: 1; padding: 12px; text-align: center; border-right: 0.5px solid var(--border); }
+  .tl-seg:last-child { border-right: none; }
+  .tl-mkt { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+  .tl-date { font-size: 13px; font-weight: 500; color: var(--text); }
+  .tl-status { font-size: 11px; margin-top: 3px; }
+  .on { color: var(--green); }
+  .risk { color: var(--amber); }
+  .slip { color: var(--red); }
+
+  /* Escalation panel */
+  .esc-panel { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1rem; }
+  .esc-header { padding: 12px 16px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .esc-header-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+  .badge-red { background: var(--red-bg); color: var(--red-text); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius-md); }
+  .esc-item { padding: 14px 16px; border-bottom: 0.5px solid var(--border); display: flex; gap: 12px; align-items: flex-start; }
+  .esc-item:last-child { border-bottom: none; }
+  .urg { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: var(--radius-md); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .urg-critical { background: var(--red-bg); color: var(--red-text); }
+  .urg-high { background: var(--amber-bg); color: var(--amber-text); }
+  .esc-ask { font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 4px; }
+  .esc-unlock { font-size: 12px; color: var(--text2); }
+
+  /* Priorities */
+  .priority-list { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 1rem; }
+  .pitem { display: flex; gap: 14px; align-items: flex-start; padding: 13px 16px; border-bottom: 0.5px solid var(--border); }
+  .pitem:last-child { border-bottom: none; }
+  .pnum { width: 22px; height: 22px; border-radius: 50%; background: var(--purple-bg); color: var(--purple-text); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .ptext { font-size: 13px; color: var(--text); line-height: 1.55; }
+  .ptag { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* Footer */
+  .footer { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+  .footer-note { font-size: 12px; color: var(--text3); }
+  .built-by { font-size: 12px; color: var(--text2); background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 5px 12px; }
+
+  @media (max-width: 600px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .detail-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 12px; }
+    .header-right { text-align: left; }
+    .timeline { flex-wrap: wrap; }
+    .tl-seg { min-width: 30%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="prog-eyebrow">Programme war room · Week 34</div>
+      <div class="prog-title">Unified Checkout — Super App Rollout</div>
+      <div class="prog-sub">5 markets · UAE · KSA · Jordan · Egypt · Pakistan</div>
+    </div>
+    <div class="header-right">
+      <div class="stamp">Updated 19 Jun 2026, 09:14</div>
+      <div class="overall-rag rag-amber"><i class="ti ti-alert-triangle" style="font-size:14px" aria-hidden="true"></i> Amber — 2 markets at risk</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Overall health</div>
+      <div class="kpi-val amber">Amber</div>
+      <div class="kpi-sub">2 markets at risk</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Delivery confidence</div>
+      <div class="kpi-val down">61%</div>
+      <div class="kpi-sub">↓ 8pts vs last week</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Open blockers</div>
+      <div class="kpi-val red">7</div>
+      <div class="kpi-sub">3 need exec action</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Budget utilisation</div>
+      <div class="kpi-val">84%</div>
+      <div class="kpi-sub">6 weeks remaining</div>
+    </div>
+  </div>
+
+  <!-- Market status -->
+  <div class="section-label">Market status</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Red — off track</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Amber — at risk</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Green — on track</div>
+  </div>
+
+  <div class="market-list" id="marketList"></div>
+
+  <!-- Timeline -->
+  <div class="section-label">Go-live timeline</div>
+  <div class="timeline">
+    <div class="tl-seg"><div class="tl-mkt">UAE</div><div class="tl-date">15 Jul</div><div class="tl-status on">On plan</div></div>
+    <div class="tl-seg"><div class="tl-mkt">KSA</div><div class="tl-date">22 Jul</div><div class="tl-status risk">At risk</div></div>
+    <div class="tl-seg"><div class="tl-mkt">Jordan</div><div class="tl-date">10 Sep</div><div class="tl-status slip">+6 wks slip</div></div>
+    <div class="tl-seg"><div class="tl-mkt">Egypt</div><div class="tl-date">1 Oct</div><div class="tl-status risk">At risk</div></div>
+    <div class="tl-seg"><div class="tl-mkt">Pakistan</div><div class="tl-date">15 Nov</div><div class="tl-status on">On plan</div></div>
+  </div>
+
+  <!-- Escalations -->
+  <div class="section-label">What I need from leadership</div>
+  <div class="esc-panel">
+    <div class="esc-header">
+      <i class="ti ti-user-check" style="font-size:16px;color:var(--text2)" aria-hidden="true"></i>
+      <span class="esc-header-title">Leadership escalations</span>
+      <span class="badge-red">3 open</span>
+    </div>
+    <div class="esc-item">
+      <span class="urg urg-critical">Critical</span>
+      <div>
+        <div class="esc-ask">Call needed with Jordan Transport Authority director-level contact to unblock regulatory approval — submitted 6 weeks ago, no traction at working level</div>
+        <div class="esc-unlock"><i class="ti ti-arrow-right" style="font-size:11px;vertical-align:-1px" aria-hidden="true"></i> Unblocks: Jordan go-live — saves estimated 4-week further slip if resolved by 26 Jun</div>
+      </div>
+    </div>
+    <div class="esc-item">
+      <span class="urg urg-critical">Critical</span>
+      <div>
+        <div class="esc-ask">Decision needed by 24 Jun: approve AED 340K infra overrun for KSA load-testing environment, or descope real-time fraud scoring from Phase 1</div>
+        <div class="esc-unlock"><i class="ti ti-arrow-right" style="font-size:11px;vertical-align:-1px" aria-hidden="true"></i> Unblocks: KSA UAT start — 5-day critical path item currently stalled</div>
+      </div>
+    </div>
+    <div class="esc-item">
+      <span class="urg urg-high">High</span>
+      <div>
+        <div class="esc-ask">Egypt country GM to confirm local ops lead by 27 Jun — 3 weeks outstanding, blocking UAT resource plan and merchant onboarding schedule</div>
+        <div class="esc-unlock"><i class="ti ti-arrow-right" style="font-size:11px;vertical-align:-1px" aria-hidden="true"></i> Unblocks: Egypt Oct 1 target — delay beyond 30 Jun forces 3-week launch slip</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- This week priorities -->
+  <div class="section-label">PM priorities this week</div>
+  <div class="priority-list">
+    <div class="pitem"><div class="pnum">1</div><div><div class="ptext">Place Jordan exec call to Transport Authority director by Wednesday — don't wait for SteerCo, call the sponsor today</div><div class="ptag">Owner: Programme Sponsor · Deadline: Wed 21 Jun</div></div></div>
+    <div class="pitem"><div class="pnum">2</div><div><div class="ptext">Force KSA budget decision by 24 Jun — send two options in writing, ask for a decision not a discussion</div><div class="ptag">Owner: CPO · Deadline: Tue 24 Jun</div></div></div>
+    <div class="pitem"><div class="pnum">3</div><div><div class="ptext">Bundle Egypt GM escalation into same note as Jordan — one email, two asks, one deadline of 27 Jun</div><div class="ptag">Owner: Egypt Country GM via CPO · Deadline: Fri 27 Jun</div></div></div>
+    <div class="pitem"><div class="pnum">4</div><div><div class="ptext">Protect UAE — do not pull resource to plug KSA gaps, UAE is the only Green and must stay that way</div><div class="ptag">Owner: PM · Ongoing</div></div></div>
+    <div class="pitem"><div class="pnum">5</div><div><div class="ptext">Send one-page flash update to SteerCo before Friday showing the 8-point confidence drop and updated assumptions</div><div class="ptag">Owner: PM · Deadline: Fri 19 Jun EOD</div></div></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-note">Dummy data · AI-powered PMO prototype · built for Careem PM programme submission</div>
+    <div class="built-by">Built by Neha Singh · June 2026</div>
+  </div>
+
+</div>
+
+<script>
+const markets = [
+  { name:"UAE", rag:"green", conf:82, golive:"15 Jul",
+    risks:["UAT sign-off pending from 2 of 6 merchant partners","Arabic RTL localisation 90% complete — final review needed"],
+    deps:["Payment gateway cert from Central Bank — received","Merchant API integration — 4 of 6 complete"],
+    next:["Close remaining 2 merchant UAT sessions by 23 Jun","Final regression test cycle starts 25 Jun"]},
+  { name:"KSA", rag:"amber", conf:58, golive:"22 Jul",
+    risks:["Infra overrun AED 340K — budget decision pending","Real-time fraud scoring module 60% built, UAT blocked","Load test environment not yet provisioned"],
+    deps:["Saudi Payments network cert — in progress","Infra budget approval — blocked pending exec decision"],
+    next:["Escalate infra budget decision to CPO by 24 Jun","Prepare fraud scoring descope option as parallel path"]},
+  { name:"Jordan", rag:"red", conf:28, golive:"10 Sep (slipped +6 wks)",
+    risks:["Regulatory approval from Transport Authority outstanding 6 weeks","Zero working-level traction — needs exec intervention urgently","Dev team context-switched to KSA, Jordan losing resource"],
+    deps:["TA operating licence — BLOCKED","Local payment processor integration — not started"],
+    next:["Exec to call TA director this week — not working level","Re-baseline Jordan plan immediately post-approval"]},
+  { name:"Egypt", rag:"amber", conf:51, golive:"1 Oct",
+    risks:["Local ops lead role vacant — 3 weeks outstanding","Merchant onboarding plan not started","Arabic Egypt dialect localisation strings not started"],
+    deps:["Country GM to confirm ops lead by 27 Jun","Localisation vendor contracted but work not started"],
+    next:["GM escalation via CPO by 27 Jun","Brief localisation vendor on Egypt scope this week"]},
+  { name:"Pakistan", rag:"green", conf:79, golive:"15 Nov",
+    risks:["Early stage — dependencies light","Currency fluctuation risk on vendor contracts"],
+    deps:["Discovery phase complete","SI partner confirmed — Inbox Systems"],
+    next:["Kick off design sprint week of 24 Jun","Confirm payment processor by 10 Jul"]}
+];
+
+const colors = { green:"#1D9E75", amber:"#EF9F27", red:"#E24B4A" };
+const dotClass = { green:"dot-green", amber:"dot-amber", red:"dot-red" };
+
+function build() {
+  const list = document.getElementById('marketList');
+  markets.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'mcard';
+    card.innerHTML = `
+      <div class="mcard-top">
+        <div class="rag-dot ${dotClass[m.rag]}"></div>
+        <span class="mname">${m.name}</span>
+        <div class="conf-wrap">
+          <div class="conf-track"><div class="conf-fill" style="width:${m.conf}%;background:${colors[m.rag]}"></div></div>
+          <div class="conf-lbl">${m.conf}% confidence</div>
+        </div>
+        <span class="mgo">${m.golive}</span>
+        <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+      </div>
+      <div class="mcard-detail">
+        <div class="detail-grid">
+          <div>
+            <div class="detail-col-label">Risks</div>
+            <div class="tag-list">${m.risks.map(r=>`<div class="tag"><div class="tag-dot" style="background:#E24B4A;margin-top:5px"></div><span>${r}</span></div>`).join('')}</div>
+          </div>
+          <div>
+            <div class="detail-col-label">Dependencies</div>
+            <div class="tag-list">${m.deps.map(d=>`<div class="tag"><div class="tag-dot" style="background:#EF9F27;margin-top:5px"></div><span>${d}</span></div>`).join('')}</div>
+          </div>
+        </div>
+        <div>
+          <div class="detail-col-label">Next steps</div>
+          <div class="next-row">${m.next.map(n=>`<div class="tag"><div class="tag-dot" style="background:#1D9E75;margin-top:5px"></div><span>${n}</span></div>`).join('')}</div>
+        </div>
+      </div>`;
+    card.querySelector('.mcard-top').addEventListener('click', () => card.classList.toggle('open'));
+    list.appendChild(card);
+  });
+}
+build();
+</script>
+</body>
+</html>
